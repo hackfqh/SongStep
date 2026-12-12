@@ -81,8 +81,19 @@ where F: FnOnce() -> Result<Value,String> {
 fn data_root()->Result<PathBuf,String>{crate::platform::data_root()}
 fn runtime()->Result<(PathBuf,PathBuf,PathBuf,Option<PathBuf>),String>{let r=crate::platform::model_runtime("separate")?;Ok((r.python,r.worker,r.weights,r.site))}
 fn read_json(path: &Path, limit: u64) -> Result<Value,String> {
-    if std::fs::metadata(path).map_err(|e|e.to_string())?.len() > limit { return Err("分离结果过大".into()); }
-    serde_json::from_slice(&std::fs::read(path).map_err(|e|e.to_string())?).map_err(|e|e.to_string())
+    use std::io::Read;
+    let mut options = std::fs::OpenOptions::new();
+    options.read(true);
+    #[cfg(windows)] {
+        use std::os::windows::fs::OpenOptionsExt;
+        // Let the worker atomically replace progress while this snapshot is open.
+        options.share_mode(0x1 | 0x2 | 0x4); // FILE_SHARE_READ | WRITE | DELETE
+    }
+    let file = options.open(path).map_err(|e|e.to_string())?;
+    let mut bytes = Vec::new();
+    file.take(limit + 1).read_to_end(&mut bytes).map_err(|e|e.to_string())?;
+    if bytes.len() as u64 > limit { return Err("分离结果过大".into()); }
+    serde_json::from_slice(&bytes).map_err(|e|e.to_string())
 }
 fn infer(source: &Path, engine: &str, id: &str, cancel: &AtomicBool, outputs:&Path) -> Result<Value,String> {
     let (python, worker, weights, site) = runtime()?;
@@ -161,6 +172,26 @@ fn infer(source: &Path, engine: &str, id: &str, cancel: &AtomicBool, outputs:&Pa
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(windows)]
+    #[test]
+    fn progress_snapshot_recovers_after_windows_reader_releases_file() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let root=std::env::temp_dir().join(format!("rap-progress-{}-{}",std::process::id(),SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()));
+        std::fs::create_dir(&root).unwrap();
+        let path=root.join("status.json");
+        std::fs::write(&path,b"{\"phase\":\"downloading\"}").unwrap();
+        let held=std::fs::OpenOptions::new().read(true).share_mode(0x1).open(&path).unwrap();
+        let reader=std::thread::spawn(move || {std::thread::sleep(Duration::from_millis(180));drop(held);});
+        // Exercise the actual worker retry against an OS-level deny-delete reader.
+        let python=crate::platform::model_runtime("separate").unwrap().python;
+        let code="import sys;from pathlib import Path;sys.path.insert(0,sys.argv[2]);from separate_worker import atomic_json;atomic_json(Path(sys.argv[1]),{'phase':'loading'})";
+        let analysis=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../analysis");
+        let run=crate::platform::python_command(&python).args(["-c",code]).arg(&path).arg(analysis).output().unwrap();
+        reader.join().unwrap();
+        assert!(run.status.success(),"{}",String::from_utf8_lossy(&run.stderr));
+        assert_eq!(read_json(&path,16000).unwrap()["phase"],"loading");
+        std::fs::remove_dir_all(root).unwrap();
+    }
     #[test]
     fn managed_job_rejects_invalid_model_and_stale_cancellation() {
         assert!(start(PathBuf::from("x"),"wrong".into(),|_,_|Ok(json!({}))).is_err());

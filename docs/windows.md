@@ -4,7 +4,9 @@
 
 ## Windows 构建机
 
-第一版目标 Windows 11 x64（NSH 自身最低 Windows 10 1809，完整模型组合尚未验证该最低版本）。安装 NSH **0.8.1**、Rust stable **MSVC x64**、Visual Studio C++ Build Tools/Windows SDK、uv、Git（可选）。使用 PowerShell 7；在包含中文路径的目录也应可运行。复制源码，不复制 Mac `.tools`、`.nsh` 或 Python venv；`.tools` 由构建机重建。不要放到 Program Files 等不可写位置开发。
+第一版目标 Windows 11 x64（NSH 自身最低 Windows 10 1809，完整模型组合尚未验证该最低版本）。安装 NSH **0.8.1**、Rust **1.97 或更高版本（MSVC x64）**、Visual Studio C++ Build Tools/Windows SDK、uv、Git（可选）。NSH 0.8.1 要求的最低 Rust 版本为 1.97。使用 PowerShell 7；在包含中文路径的目录也应可运行。复制源码，不复制 Mac `.tools`、`.nsh` 或 Python venv；`.tools` 由构建机重建。不要放到 Program Files 等不可写位置开发。
+
+如果项目内 `.tools/rustup` 已安装 `1.97.0-x86_64-pc-windows-msvc`，Windows 脚本会自动使用该工具链。NSH 也可放在 `.tools/nsh`；便携版 PowerShell 7 可通过 `.tools/pwsh/pwsh.exe -File scripts/package-windows.ps1` 调用。
 
 在项目根目录运行：
 
@@ -24,7 +26,7 @@ nsh run --target windows
 
 完整打包默认再次执行测试；`-SkipTests` 仅用于同一代码已验证后的重复打包，不跳过包内 Python 和原生冒烟。结果：
 
-- 程序目录：`.nsh/windows-package/` 下 NSH 生成的应用目录。
+- 程序目录：`.nsh/windows-package-<版本>/SongStep/`。
 - 完整压缩包：`.nsh/out/SongStep-<版本>-windows-x64.zip`。
 - 解压整个 ZIP，运行 `SongStep.exe`（实际名称由 NSH 生成）。不能只复制 exe。
 - 发布包携带独立 Python 本体、site-packages、节拍及对齐权重、NLTK 数据与许可；不会要求终端用户安装 Python。
@@ -68,3 +70,29 @@ PowerShell 脚本和路径测试目前在 Mac 完成代码检查；Windows 原�
 项目 JSON 格式两端共用，但包含音频绝对路径。跨机器复制项目须带上音频并重新定位；输出设备选择是本机设置，不随项目迁移。
 
 SongStep 改名后仍沿用 `%LOCALAPPDATA%\Rap Beat` 与 `dev.rapbeat.practice`，保留已有草稿、设置、缓存和模型。项目扩展名仍为 `.rapbeat`。
+
+## 0.16.1 分离模型修复与实机验收
+
+进度写入对 Windows 短暂文件占用重试，进度快照无法替换时不中断模型下载或推理；读取进度允许删除共享。下载只对网络或内容错误重试，不把本地权限错误伪装为网络错误。移除了返回 404 的 Mel-Band 权重镜像，并通过 `.gitattributes` 保留两份内置配置各自的原始换行字节，避免 Windows Git 换行转换造成校验失败。
+
+执行真实模型下载、固定 SHA-256 校验及两条音轨推理验证（约下载 1.45 GiB；数据隔离于 `.nsh`）：
+
+```powershell
+.tools/separate-python/Scripts/python.exe scripts/verify-separation.py
+```
+
+发布包离线验证使用独立输出目录，重新推理且只加载包内 Python/依赖：
+
+```powershell
+.tools/separate-python/Scripts/python.exe scripts/verify-separation.py --runtime .nsh/windows-package-0.16.1/SongStep/resources/separation-runtime --models .nsh/separation-acceptance/models --work .nsh/packaged-separation-acceptance --offline
+```
+
+同一验收脚本也支持 macOS：开发环境使用 `.tools/separate-python/bin/python`，传入发布运行时后自动选择 `python/bin/python3.11`；Windows 自动选择 `python/python.exe`。Mac 发布包验收示例：
+
+```sh
+.tools/separate-python/bin/python scripts/verify-separation.py --runtime .nsh/out/SongStep.app/Contents/Resources/separation-runtime --models .nsh/separation-acceptance/models --work .nsh/packaged-separation-acceptance --offline
+```
+
+本轮 Windows 验证通过：114 项 Rust/NSH 回归、33 项 Python 回归、Windows 实际文件占用恢复测试，以及两套模型的真实下载、SHA-256 校验和发布包离线推理。macOS 的解释器路径已做回归测试，本轮未执行 Mac 实机编译、签名或 MPS 推理验收。
+
+脚本生成 2 秒双声道合成测试音频，高频并发读取进度文件，运行 Mel-Band 与 BS-RoFormer，检查两条输出的采样率、声道、帧数、有限采样及校验值。验收报告写入对应工作目录的 `report.json`。这验证下载与推理链路，不代表真实歌曲的主观分离音质评测。

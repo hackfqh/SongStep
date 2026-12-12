@@ -1,0 +1,2 @@
+# Model configuration digests cover exact upstream bytes.
+analysis/separation-configs/*.yaml -text

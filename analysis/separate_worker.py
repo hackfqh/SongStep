@@ -6,8 +6,11 @@ import json
 import math
 import os
 import shutil
+import ssl
 import time
+from http.client import IncompleteRead
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
 
 PRESET = 'two-stem-v1-8s-overlap2-headroom'
 HERE = Path(__file__).resolve().parent
@@ -31,7 +34,33 @@ def atomic_json(path, value):
     path = Path(path)
     temp = path.with_suffix('.tmp')
     temp.write_text(json.dumps(value, ensure_ascii=False), encoding='utf-8')
-    os.replace(temp, path)
+    # Windows readers (and scanners) may briefly deny replacement of an open file.
+    try:
+        for attempt in range(8):
+            try:
+                os.replace(temp, path)
+                return
+            except PermissionError:
+                if attempt == 7: raise
+                time.sleep(.01 * (attempt + 1))
+    finally:
+        temp.unlink(missing_ok=True)
+
+def status_writer(path):
+    last_phase = None
+    last_write = 0.
+    def progress(phase, message, fraction=0.):
+        nonlocal last_phase, last_write
+        now = time.monotonic()
+        if phase == last_phase and now - last_write < .25 and fraction < 1: return
+        try:
+            atomic_json(path, {'phase': phase, 'message': message, 'progress': max(0., min(1., fraction))})
+        except PermissionError:
+            # Status is advisory: never abort a download/inference for a locked UI snapshot.
+            # Result publication still uses strict atomic_json and reports failures.
+            return
+        last_phase, last_write = phase, now
+    return progress
 
 def read_result(folder, key):
     try:
@@ -79,7 +108,10 @@ def ensure_models(info, weights, progress):
             continue
         temp = target.with_suffix(target.suffix + '.download')
         errors = []
-        for url in record['urls']:
+        attempts = [(url, attempt) for url in record['urls'] for attempt in range(3)]
+        missing = set()
+        for url, attempt in attempts:
+            if url in missing: continue
             try:
                 done = temp.stat().st_size if temp.exists() else 0
                 if done > record['size']: temp.unlink(); done = 0
@@ -102,7 +134,10 @@ def ensure_models(info, weights, progress):
                     raise ValueError('模型下载校验失败')
                 os.replace(temp, target)
                 break
-            except Exception as error: errors.append(str(error))
+            except (URLError, TimeoutError, ConnectionError, ssl.SSLError, IncompleteRead, ValueError) as error:
+                errors.append(f'{url}: {error}')
+                if isinstance(error, HTTPError) and error.code in (403, 404): missing.add(url)
+                elif attempt < 2: time.sleep(attempt + 1)
         else: raise ValueError('模型下载失败，可联网后重试：' + '; '.join(errors)[-500:])
 
 def run(request):
@@ -110,8 +145,7 @@ def run(request):
     output = Path(request['outputRoot'])
     if not output.is_dir(): raise FileNotFoundError('保存文件夹不可用，请重新连接磁盘或在设置中选择其他位置')
     status = Path(request['status']); weights = Path(request['weights'])
-    def progress(phase, message, fraction=0.):
-        atomic_json(status, {'phase': phase, 'message': message, 'progress': max(0., min(1., fraction))})
+    progress = status_writer(status)
     progress('preparing', '正在检查原唱和本地模型…')
     started = time.monotonic()
     key = hashlib.sha256((file_hash(source) + info['files'][info['checkpoint']]['sha256'] + info['files'][info['config']]['sha256'] + PRESET).encode()).hexdigest()

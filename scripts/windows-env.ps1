@@ -1,6 +1,11 @@
 # Dot-source from build scripts; no shell expression construction.
 $ErrorActionPreference = 'Stop'
 $RapRoot = Split-Path $PSScriptRoot -Parent
+$localRustup = Join-Path $RapRoot '.tools/rustup'
+if (Test-Path (Join-Path $localRustup 'toolchains/1.97.0-x86_64-pc-windows-msvc')) {
+ $env:RUSTUP_HOME = $localRustup
+ $env:RUSTUP_TOOLCHAIN = '1.97.0-x86_64-pc-windows-msvc'
+}
 $env:CARGO_TARGET_DIR = Join-Path $RapRoot '.nsh/cargo-target-windows'
 $env:UV_CACHE_DIR = Join-Path $RapRoot '.tools/uv-cache-windows'
 $env:UV_PYTHON_INSTALL_DIR = Join-Path $RapRoot '.tools/python-windows'

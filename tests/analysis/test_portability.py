@@ -2,6 +2,14 @@ import importlib.util,json,os,subprocess,sys,tempfile,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 class PortabilityTests(unittest.TestCase):
+ def test_separation_acceptance_uses_each_packaged_python_layout(self):
+  from unittest.mock import patch
+  spec=importlib.util.spec_from_file_location('verify_separation',ROOT/'scripts/verify-separation.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+  runtime=Path('SongStep resources')/'separation-runtime'
+  for platform,relative in [('win32','python/python.exe'),('darwin','python/bin/python3.11')]:
+   with self.subTest(platform=platform),patch.object(module.sys,'platform',platform):
+    self.assertEqual(module.runtime_python(runtime),runtime/relative)
+
  def test_fresh_model_setup_creates_destination_before_download(self):
   from unittest.mock import patch
   import urllib.request,hashlib

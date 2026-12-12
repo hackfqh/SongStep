@@ -2,10 +2,18 @@ param([switch]$SkipTests)
 . "$PSScriptRoot/windows-env.ps1"
 Assert-RapWindows
 Push-Location $RapRoot
-$stage = Join-Path $RapRoot '.nsh/windows-package'
+$meta = Get-Content (Join-Path $RapRoot 'nsh.json') -Raw | ConvertFrom-Json
+$stage = Join-Path $RapRoot ('.nsh/windows-package-' + $meta.version)
 try {
  if (-not $SkipTests) { & "$PSScriptRoot/verify-windows.ps1" }
- if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
+ $stage = [IO.Path]::GetFullPath($stage)
+ $workspace = [IO.Path]::GetFullPath($RapRoot).TrimEnd('\','/') + [IO.Path]::DirectorySeparatorChar
+ if (-not $stage.StartsWith($workspace, [StringComparison]::OrdinalIgnoreCase)) { throw 'Package staging directory must be inside the project.' }
+ if (Test-Path -LiteralPath $stage) {
+  $resolvedStage = (Resolve-Path -LiteralPath $stage).Path
+  if ($resolvedStage -ne $stage -or (Get-Item -LiteralPath $stage).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Package staging directory must not be a link.' }
+  Remove-Item -LiteralPath $stage -Recurse -Force
+ }
  Invoke-RapTool (Get-RapNsh) @('package','--target','windows','--out',$stage)
  $exe = @(Get-ChildItem $stage -Recurse -File -Filter '*.exe' | Where-Object { $_.BaseName -in @('SongStep') })
  if ($exe.Count -ne 1) { throw 'Cannot identify the packaged SongStep executable.' }

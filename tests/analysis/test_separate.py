@@ -11,6 +11,57 @@ worker = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(worker)
 
 class SeparationTests(unittest.TestCase):
+    def test_network_disconnect_retries_same_source_and_resumes_verified_bytes(self):
+        from urllib.error import URLError
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);source=root/'upstream';source.write_bytes(b'weights')
+            info={'label':'test','files':{'model.ckpt':{'size':7,'sha256':hashlib.sha256(b'weights').hexdigest(),'urls':[source.as_uri()]}}}
+            real_open=worker.urlopen;calls=[]
+            def unstable(request,**kwargs):
+                calls.append(request.full_url)
+                if len(calls)==1: raise URLError('TLS disconnected')
+                return real_open(request,**kwargs)
+            with patch.object(worker,'urlopen',side_effect=unstable),patch.object(worker.time,'sleep'):
+                worker.ensure_models(info,root/'weights',lambda *args:None)
+            self.assertEqual(calls,[source.as_uri()]*2)
+            self.assertEqual((root/'weights/model.ckpt').read_bytes(),b'weights')
+
+    def test_bundled_config_bytes_match_manifest_on_this_checkout(self):
+        for engine in ('melband','bsroformer'):
+            info=worker.model_info(engine)
+            record=info['files'][info['config']]
+            self.assertTrue(worker.file_matches(worker.HERE/'separation-configs'/info['config'],record['size'],record['sha256']),engine)
+    def test_atomic_json_retries_transient_windows_lock(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'status.json';path.write_text('{"old":true}')
+            replace=worker.os.replace
+            calls=[]
+            def locked_once(source,target):
+                calls.append(1)
+                if len(calls)==1: raise PermissionError('reader holds destination')
+                return replace(source,target)
+            with patch.object(worker.os,'replace',side_effect=locked_once),patch.object(worker.time,'sleep'):
+                worker.atomic_json(path,{'phase':'downloading'})
+            self.assertEqual(json.loads(path.read_text()),{'phase':'downloading'})
+            self.assertEqual(len(calls),2)
+            self.assertFalse(path.with_suffix('.tmp').exists())
+
+    def test_locked_status_does_not_interrupt_download_or_try_mirror(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);source=root/'upstream';source.write_bytes(b'weights')
+            info={'label':'test','files':{'model.ckpt':{'size':7,'sha256':hashlib.sha256(b'weights').hexdigest(),'urls':[source.as_uri(),'https://invalid.example/model']}}}
+            with patch.object(worker,'atomic_json',side_effect=PermissionError('locked')),patch.object(worker,'urlopen',wraps=worker.urlopen) as opened:
+                worker.ensure_models(info,root/'weights',worker.status_writer(root/'status.json'))
+            self.assertEqual(opened.call_count,1)
+            self.assertEqual((root/'weights/model.ckpt').read_bytes(),b'weights')
+
+    def test_local_disk_error_is_not_misreported_as_network_failure(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);source=root/'upstream';source.write_bytes(b'weights')
+            info={'label':'test','files':{'model.ckpt':{'size':7,'sha256':hashlib.sha256(b'weights').hexdigest(),'urls':[source.as_uri()]}}}
+            with self.assertRaises(PermissionError):
+                worker.ensure_models(info,root/'weights',lambda *args: (_ for _ in ()).throw(PermissionError('local status')))
+
     def test_corrupt_weights_are_not_accepted_as_downloaded(self):
         with tempfile.TemporaryDirectory() as folder:
             p = Path(folder) / 'weight'
