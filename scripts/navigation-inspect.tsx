@@ -1,0 +1,28 @@
+import {expect,open,test} from "nsh/test";
+test("Mac full song navigation works at minimum size in both practice modes",async()=>{
+ const app=await open("./navigation-sized.tsx",{width:1100,height:940});
+ await app.waitUntil(()=>app.layout("id:workspace")!.width<=1100);
+ await app.dropFiles("id:workspace",["__NAV_URI__"]);
+ await app.waitFor("text:全曲进度 · 点击或拖动定位",{timeout:60000});
+ const bar=app.layout("id:song-progress")!;
+ await app.press("id:song-progress",{position:{x:bar.width*.75,y:15}});
+ await app.waitUntil(()=>app.texts().some(t=>t.startsWith("已跳转到 03:")));
+ await app.screenshot(".nsh/screenshots/navigation-follow-min.png");
+ await app.clear("id:jump-time");await app.type("id:jump-time","02:10");await app.submit("id:jump-time");
+ await app.waitFor("text:已跳转到 02:10.0");
+ await app.drag("id:song-progress",{x:100,y:0});
+ await app.waitUntil(()=>app.texts().some(t=>t.startsWith("已跳转到 02:")&&t!=="已跳转到 02:10.0"));
+ await app.press("节奏练习");
+ await app.clear("id:loop-start");await app.type("id:loop-start","10");
+ await app.clear("id:loop-end");await app.type("id:loop-end","20");await app.press("应用循环范围");
+ await app.clear("id:jump-time");await app.type("id:jump-time","00:40");await app.press("跳转");
+ await app.waitFor("text:已退出循环，已跳转到 00:40.0");
+ await app.screenshot(".nsh/screenshots/navigation-beat-min.png");
+ await app.press("播放");await app.waitFor("text:暂停");
+ await app.clear("id:jump-time");await app.type("id:jump-time","01:30");await app.press("跳转");
+ await app.waitFor("text:已跳转到 01:30.0");expect(app.enabled("暂停")).toBe(true);
+ await app.wait(400);await app.press("暂停");
+ await app.press("回到开头");await app.waitFor("text:已跳转到 00:00.0");
+ await app.clear("id:jump-time");await app.type("id:jump-time","99:00");await app.press("跳转");
+ await app.waitFor("text:跳转时间不能超过歌曲总时长");
+},180000);

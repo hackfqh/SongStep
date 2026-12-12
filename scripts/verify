@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+RAP_VERIFY_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+RAP_VERIFY_OWN_DRAFT=""
+RAP_VERIFY_OWN_SETTINGS=""
+cleanup_verify() {
+  if [ -n "$RAP_VERIFY_OWN_DRAFT" ]; then rm -rf "$RAP_VERIFY_OWN_DRAFT"; fi
+  if [ -n "$RAP_VERIFY_OWN_SETTINGS" ]; then rm -rf "$RAP_VERIFY_OWN_SETTINGS"; fi
+}
+trap cleanup_verify EXIT HUP INT TERM
+if [ -z "${RAP_DRAFT_DIR:-}" ]; then
+  RAP_VERIFY_OWN_DRAFT=$(mktemp -d "$RAP_VERIFY_ROOT/.nsh/verify-drafts.XXXXXX")
+  RAP_DRAFT_DIR="$RAP_VERIFY_OWN_DRAFT"
+  export RAP_DRAFT_DIR
+fi
+if [ -z "${RAP_SETTINGS_DIR:-}" ]; then
+  RAP_VERIFY_OWN_SETTINGS=$(mktemp -d "$RAP_VERIFY_ROOT/.nsh/verify-settings.XXXXXX")
+  RAP_SETTINGS_DIR="$RAP_VERIFY_OWN_SETTINGS"
+  export RAP_SETTINGS_DIR
+fi
+python3 -m unittest discover -s "$(dirname "$0")/../tests/analysis"
+"$(dirname "$0")/nsh" check
+"$(dirname "$0")/nsh" test --jobs 1

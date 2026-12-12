@@ -1,0 +1,28 @@
+#!/bin/sh
+set -eu
+. "$(dirname "$0")/env.sh"
+cd "$RAP_ROOT"
+mkdir -p .nsh/screenshots
+RAP_DRAFT_DIR=$(mktemp -d "$RAP_ROOT/.nsh/songstep-native-drafts.XXXXXX")
+RAP_SETTINGS_DIR=$(mktemp -d "$RAP_ROOT/.nsh/songstep-native-settings.XXXXXX")
+export RAP_DRAFT_DIR RAP_SETTINGS_DIR
+python3 - <<'PY'
+from pathlib import Path
+import json
+source=Path('tests/fixtures/pulse-120.wav').resolve()
+for name in ['original-no-lyrics','mix-practice']:
+ p=json.loads(Path(f'tests/fixtures/{name}.rapbeat').read_text());p['source']=str(source)
+ for key in ['original','vocal']:
+  if p.get('song',{}).get(key):p['song'][key]['source']=str(source)
+ if name=='mix-practice':
+  p['song']['original']={'source':str(source),'offset':0}
+  p['song']['lines']=[{'start':2,'end':4,'text':'当前歌词保持清晰，跟着原曲逐句练习','confirmed':True},{'start':5,'end':8,'text':'下一句在下方以较小字号展示，提前准备开口','confirmed':True}]
+ Path(f'.nsh/songstep-{name}.rapbeat').write_text(json.dumps(p,ensure_ascii=False),encoding='utf-8')
+for name,width,height in [('small',1100,940),('wide',1360,1080)]:
+ Path(f'.nsh/songstep-{name}-host.tsx').write_text('import "../App";\nimport {Application,Window} from "nsh/desktop";\nsetTimeout(()=>{Application.setQuitMode("explicit");Window.get("main")?.setBounds({size:{width:'+str(width)+',height:'+str(height)+'}});},150);\n')
+t=Path('scripts/songstep-inspect.tsx').read_text()
+for name in ['original-no-lyrics','mix-practice']:
+ t=t.replace(f'"__{name}__"',json.dumps(Path(f'.nsh/songstep-{name}.rapbeat').resolve().as_uri()))
+Path('.nsh/songstep-inspect.test.tsx').write_text(t)
+PY
+exec "$RAP_ROOT/.tools/nsh/bin/nsh" test .nsh/songstep-inspect.test.tsx --target macos

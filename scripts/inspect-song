@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+. "$(dirname "$0")/env.sh"
+cd "$RAP_ROOT"
+mkdir -p .nsh/screenshots
+python3 - <<'PY'
+from pathlib import Path
+import os,json
+source=Path('scripts/song-inspect.tsx').read_text()
+audio=os.environ.get('RAP_SONG_AUDIO')
+if not audio:
+    raise SystemExit('请设置 RAP_SONG_AUDIO 为原唱 MP3/WAV 路径')
+Path('.nsh/song-inspect.test.tsx').write_text(source.replace('"__SONG_URL__"',json.dumps(Path(audio).resolve().as_uri())))
+PY
+exec "$RAP_ROOT/.tools/nsh/bin/nsh" test .nsh/song-inspect.test.tsx --target macos

@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+. "$(dirname "$0")/env.sh"
+cd "$RAP_ROOT"
+mkdir -p .nsh/screenshots
+RAP_DRAFT_DIR=$(mktemp -d "$RAP_ROOT/.nsh/preview-native-drafts.XXXXXX")
+RAP_SETTINGS_DIR=$(mktemp -d "$RAP_ROOT/.nsh/preview-native-settings.XXXXXX")
+export RAP_DRAFT_DIR RAP_SETTINGS_DIR
+python3 - <<'PY'
+from pathlib import Path
+import json
+p=json.loads(Path('tests/fixtures/mix-practice.rapbeat').read_text());p['source']=str(Path('tests/fixtures/pulse-120.wav').resolve());p['song']['vocal']['source']=p['source']
+p['song']['lines']=[{'start':2,'end':3,'text':'第一句保持逐字高亮','confirmed':True,'words':[{'text':'第一句','start':2,'end':2.4,'score':.9,'confirmed':True},{'text':'保持逐字高亮','start':2.4,'end':3,'score':.9,'confirmed':True}]},{'start':5,'end':7,'text':'下一句提前预读，跟着节拍准确开口','confirmed':True},{'start':8,'end':10,'text':'较长的第三句歌词用于确认换行之后仍然能看清整句话，并提前准备连续进词','confirmed':True}]
+p['song']['lines'][0]['alignment']={'engine':'chinese','status':'ready','reason':'测试逐字高亮'}
+project=Path('.nsh/preview-native.rapbeat').resolve();project.write_text(json.dumps(p,ensure_ascii=False))
+for name,width,height in [('small',1100,940),('wide',1360,1080)]:
+ Path(f'.nsh/preview-{name}-host.tsx').write_text('import "../App";\nimport {Application,Window} from "nsh/desktop";\nsetTimeout(()=>{Application.setQuitMode("explicit");Window.get("main")?.setBounds({size:{width:'+str(width)+',height:'+str(height)+'}});},150);\n')
+Path('.nsh/preview-inspect.test.tsx').write_text(Path('scripts/lyric-preview-inspect.tsx').read_text().replace('"__PREVIEW_PROJECT__"',json.dumps(project.as_uri())))
+PY
+exec "$RAP_ROOT/.tools/nsh/bin/nsh" test .nsh/preview-inspect.test.tsx --target macos

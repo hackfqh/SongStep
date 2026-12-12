@@ -1,0 +1,33 @@
+#!/bin/sh
+set -eu
+. "$(dirname "$0")/env.sh"
+cd "$RAP_ROOT"
+mkdir -p .nsh/screenshots
+RAP_DRAFT_DIR=$(mktemp -d "$RAP_ROOT/.nsh/recent-native-drafts.XXXXXX")
+RAP_SETTINGS_DIR=$(mktemp -d "$RAP_ROOT/.nsh/recent-native-settings.XXXXXX")
+export RAP_DRAFT_DIR RAP_SETTINGS_DIR
+python3 - <<'PY'
+from pathlib import Path
+import json,os,time
+p=json.loads(Path('tests/fixtures/original-only.rapbeat').read_text());p['sourceKind']='backing';p['song']=None;p['source']=str(Path('tests/fixtures/pulse-120.wav').resolve());p['volume']=.45;p['countIn']=False
+now=int(time.time()*1000)
+labels=['主歌进拍练习','副歌跟唱练习','半拍切入练习','换气位置练习','整首连贯练习','速度对照练习','旧版本练习']
+for i,label in enumerate(labels):
+ project={**p}
+ if i==1:project['source']=str(Path('.nsh/moved-recent.wav').resolve())
+ d={'version':1,'id':f'recent-native-{i}','updatedAt':now+(i+1)*1000,'lastOpenedAt':now-i*86400000,'project':project,'projectPath':None,'position':3,'dirty':True,'label':label}
+ (Path(os.environ['RAP_DRAFT_DIR'])/f'{d["id"]}.json').write_text(json.dumps(d,ensure_ascii=False))
+for name,width,height in [('small',1100,940),('wide',1360,1080)]:
+ Path(f'.nsh/recent-{name}-host.tsx').write_text('import "../App";\nimport {Application,Window} from "nsh/desktop";\nsetTimeout(()=>{Application.setQuitMode("explicit");Window.get("main")?.setBounds({size:{width:'+str(width)+',height:'+str(height)+'}});},150);\n')
+Path('.nsh/recent-inspect.test.tsx').write_text(Path('scripts/recent-inspect.tsx').read_text())
+PY
+"$RAP_ROOT/.tools/nsh/bin/nsh" test .nsh/recent-inspect.test.tsx --target macos
+python3 - <<'PY'
+from pathlib import Path
+import os,json
+root=Path(os.environ['RAP_DRAFT_DIR'])
+a=json.loads((root/'recent-native-0.json').read_text());b=json.loads((root/'recent-native-1.json').read_text())
+assert a['lastOpenedAt']>b['lastOpenedAt']
+assert abs(a['project']['volume']-.35)<.0001
+print('Verified reopened project retains volume and independent last-opened date.')
+PY

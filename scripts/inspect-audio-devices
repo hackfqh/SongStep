@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+. "$(dirname "$0")/env.sh"
+cd "$RAP_ROOT"
+mkdir -p .nsh/screenshots
+RAP_DRAFT_DIR=$(mktemp -d "$RAP_ROOT/.nsh/device-native-drafts.XXXXXX")
+RAP_SETTINGS_DIR=$(mktemp -d "$RAP_ROOT/.nsh/device-native-settings.XXXXXX")
+export RAP_DRAFT_DIR RAP_SETTINGS_DIR
+python3 - <<'PY'
+from pathlib import Path
+import json
+Path('.nsh/device-test-host.tsx').write_text('import "../App";\nimport {Application,Window} from "nsh/desktop";\nsetTimeout(()=>{Application.setQuitMode("explicit");Window.get("main")?.setBounds({size:{width:1100,height:940}});},150);\n')
+Path('.nsh/device-inspect.test.tsx').write_text(Path('scripts/audio-device-inspect.tsx').read_text().replace('"__DEVICE_AUDIO__"',json.dumps(Path('tests/fixtures/pulse-120.wav').resolve().as_uri())))
+PY
+"$RAP_ROOT/.tools/nsh/bin/nsh" test .nsh/device-inspect.test.tsx --target macos

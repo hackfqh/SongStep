@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+. "$(dirname "$0")/env.sh"
+cd "$RAP_ROOT"
+mkdir -p .nsh/screenshots
+python3 - <<'PY'
+from pathlib import Path
+import os
+source=Path(os.environ.get('RAP_NCM_SOURCE',str(Path.home()/'Music'/'sample.ncm'))).resolve()
+assert source.is_file()
+Path('.nsh/ncm-inspect.test.tsx').write_text(Path('scripts/ncm-inspect.tsx').read_text().replace('__NCM_URI__',source.as_uri()))
+PY
+exec "$RAP_ROOT/.tools/nsh/bin/nsh" test .nsh/ncm-inspect.test.tsx --target macos

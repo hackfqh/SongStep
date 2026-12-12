@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+. "$(dirname "$0")/env.sh"
+cd "$RAP_ROOT"
+mkdir -p .nsh/screenshots
+python3 - <<'PYTHON'
+from pathlib import Path
+import json
+import os
+root = Path.cwd()
+source = (root / "scripts/macos-inspect.tsx").read_text()
+source = source.replace('"__RAP_TEST_AUDIO_URL__"', json.dumps(Path(os.environ.get("RAP_TEST_AUDIO", str(root / "tests/fixtures/pulse-120.wav"))).resolve().as_uri()))
+(root / ".nsh/macos-inspect.test.tsx").write_text(source)
+PYTHON
+exec "$RAP_ROOT/.tools/nsh/bin/nsh" test .nsh/macos-inspect.test.tsx --target macos

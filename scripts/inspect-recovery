@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+. "$(dirname "$0")/env.sh"
+cd "$RAP_ROOT"
+mkdir -p .nsh/screenshots .nsh/recovery-native-drafts
+export RAP_DRAFT_DIR="$RAP_ROOT/.nsh/recovery-native-drafts"
+python3 - <<'PY'
+from pathlib import Path
+import json,os
+source=Path(os.environ.get('RAP_RECOVERY_AUDIO',str(Path.home()/'Music'/'sample.ncm'))).resolve()
+assert source.is_file()
+p=json.loads(Path('tests/fixtures/original-only.rapbeat').read_text())
+p['sourceKind']='backing';p['song']=None;p['source']=str(Path('tests/fixtures/pulse-120.wav').resolve())
+project=Path('.nsh/recovery-save-test.rapbeat').resolve();project.write_text(json.dumps(p))
+Path('.nsh/recovery-test-host.tsx').write_text('import "../App";\nimport {Application} from "nsh/desktop";\n// Keep the native automation host alive while testing several windows.\nsetTimeout(()=>Application.setQuitMode("explicit"),100);\n')
+script=Path('scripts/recovery-inspect.tsx').read_text().replace('"__RECOVERY_AUDIO__"',json.dumps(source.as_uri())).replace('"__RECOVERY_PROJECT__"',json.dumps(project.as_uri()))
+script=script.replace('"../App.tsx"','"./recovery-test-host.tsx"')
+Path('.nsh/recovery-inspect.test.tsx').write_text(script)
+PY
+exec "$RAP_ROOT/.tools/nsh/bin/nsh" test .nsh/recovery-inspect.test.tsx --target macos

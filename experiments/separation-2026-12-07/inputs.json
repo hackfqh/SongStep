@@ -1,0 +1,29 @@
+{
+  "start_seconds": 20,
+  "duration_seconds": 30,
+  "hardware": "arm64",
+  "sources": {
+    "original": {
+      "source": "/path/to/audio/鱼头_killa4nia,KIGGA - On The Way.mp3",
+      "sha256": "8aab7c8ec7213bb19816ad48840762d9b5b12a50dd02a857f558910d589192ca",
+      "clip": "original.wav",
+      "frames": 1323000,
+      "sample_rate": 44100
+    },
+    "existing-backing": {
+      "source": "/path/to/audio/On The Way - 鱼头_killa4nia _ KIGGA/On The Way_带和声伴奏.wav",
+      "sha256": "c8c58791fb50e8e7d9150fe04c86edc62f781642bd2dd06517d25799804d530e",
+      "clip": "existing-backing.wav",
+      "frames": 1323000,
+      "sample_rate": 44100
+    },
+    "existing-vocal": {
+      "source": "/path/to/audio/On The Way - 鱼头_killa4nia _ KIGGA/On The Way_去和声人声.wav",
+      "sha256": "2b1c59f68c4b8c60c102bed3ee753ecb5bf44764e6bd2bc143da0b06495d4b76",
+      "clip": "existing-vocal.wav",
+      "frames": 1323000,
+      "sample_rate": 44100
+    }
+  },
+  "comparison_note": "Existing extracted stems are listening references, not ground truth."
+}

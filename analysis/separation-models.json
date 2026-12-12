@@ -1,0 +1,52 @@
+{
+  "melband": {
+    "label": "Mel-Band RoFormer",
+    "checkpoint": "vocals_mel_band_roformer.ckpt",
+    "config": "vocals_mel_band_roformer.yaml",
+    "source": "https://huggingface.co/KimberleyJSN/melbandroformer",
+    "license": "MIT (author model card)",
+    "files": {
+      "vocals_mel_band_roformer.ckpt": {
+        "size": 913106900,
+        "sha256": "87201f4d31afb5bc79993230fc49446918425574db48c01c405e44f365c7559e",
+        "urls": [
+          "https://github.com/nomadkaraoke/python-audio-separator/releases/download/model-configs/vocals_mel_band_roformer.ckpt",
+          "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/vocals_mel_band_roformer.ckpt"
+        ]
+      },
+      "vocals_mel_band_roformer.yaml": {
+        "size": 944,
+        "sha256": "b958b29c8f7195f0d86bee6759a33980db675c4ecaf2fcaa80fa125828e6cd38",
+        "urls": [
+          "https://github.com/nomadkaraoke/python-audio-separator/releases/download/model-configs/vocals_mel_band_roformer.yaml",
+          "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/mdx_model_data/mdx_c_configs/vocals_mel_band_roformer.yaml"
+        ]
+      }
+    }
+  },
+  "bsroformer": {
+    "label": "BS-RoFormer",
+    "checkpoint": "model_bs_roformer_ep_317_sdr_12.9755.ckpt",
+    "config": "model_bs_roformer_ep_317_sdr_12.9755.yaml",
+    "source": "https://github.com/TRvlvr/model_repo/releases/tag/all_public_uvr_models",
+    "license": "Weight redistribution terms not independently confirmed; weights are downloaded from upstream, not bundled.",
+    "files": {
+      "model_bs_roformer_ep_317_sdr_12.9755.ckpt": {
+        "size": 639331213,
+        "sha256": "5b84f37e8d444c8cb30c79d77f613a41c05868ff9c9ac6c7049c00aefae115aa",
+        "urls": [
+          "https://github.com/nomadkaraoke/python-audio-separator/releases/download/model-configs/model_bs_roformer_ep_317_sdr_12.9755.ckpt",
+          "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/model_bs_roformer_ep_317_sdr_12.9755.ckpt"
+        ]
+      },
+      "model_bs_roformer_ep_317_sdr_12.9755.yaml": {
+        "size": 2273,
+        "sha256": "2bfdd16c656bd9519aba757cc4f8834b7ede675eb1e00ec4772d74ae1c41af7f",
+        "urls": [
+          "https://github.com/nomadkaraoke/python-audio-separator/releases/download/model-configs/model_bs_roformer_ep_317_sdr_12.9755.yaml",
+          "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/mdx_model_data/mdx_c_configs/model_bs_roformer_ep_317_sdr_12.9755.yaml"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,122 @@
+[
+  {
+    "song": "On The Way",
+    "lineIndex": 0,
+    "engine": "stable",
+    "seconds": 1.771,
+    "clipDuration": 5.91,
+    "positiveUnits": 18,
+    "zeroOrMissing": 2,
+    "error": null
+  },
+  {
+    "song": "On The Way",
+    "lineIndex": 2,
+    "engine": "stable",
+    "seconds": 0.351,
+    "clipDuration": 6.49,
+    "positiveUnits": 20,
+    "zeroOrMissing": 0,
+    "error": null
+  },
+  {
+    "song": "On The Way",
+    "lineIndex": 7,
+    "engine": "stable",
+    "seconds": 0.328,
+    "clipDuration": 5.95,
+    "positiveUnits": 25,
+    "zeroOrMissing": 0,
+    "error": null
+  },
+  {
+    "song": "随心所欲",
+    "lineIndex": 0,
+    "engine": "stable",
+    "seconds": 0.313,
+    "clipDuration": 3.41,
+    "positiveUnits": 5,
+    "zeroOrMissing": 2,
+    "error": null
+  },
+  {
+    "song": "随心所欲",
+    "lineIndex": 1,
+    "engine": "stable",
+    "seconds": 0.292,
+    "clipDuration": 3.68,
+    "positiveUnits": 14,
+    "zeroOrMissing": 0,
+    "error": null
+  },
+  {
+    "song": "随心所欲",
+    "lineIndex": 4,
+    "engine": "stable",
+    "seconds": 0.569,
+    "clipDuration": 2.95,
+    "positiveUnits": 2,
+    "zeroOrMissing": 8,
+    "error": null
+  },
+  {
+    "song": "On The Way",
+    "lineIndex": 0,
+    "engine": "whisperx",
+    "seconds": 6.882,
+    "clipDuration": 5.91,
+    "positiveUnits": 22,
+    "zeroOrMissing": 1,
+    "error": null
+  },
+  {
+    "song": "On The Way",
+    "lineIndex": 2,
+    "engine": "whisperx",
+    "seconds": 4.123,
+    "clipDuration": 6.49,
+    "positiveUnits": 33,
+    "zeroOrMissing": 4,
+    "error": null
+  },
+  {
+    "song": "On The Way",
+    "lineIndex": 7,
+    "engine": "whisperx",
+    "seconds": 0.924,
+    "clipDuration": 5.95,
+    "positiveUnits": 26,
+    "zeroOrMissing": 1,
+    "error": null
+  },
+  {
+    "song": "随心所欲",
+    "lineIndex": 0,
+    "engine": "whisperx",
+    "seconds": 0.362,
+    "clipDuration": 3.41,
+    "positiveUnits": 22,
+    "zeroOrMissing": 3,
+    "error": null
+  },
+  {
+    "song": "随心所欲",
+    "lineIndex": 1,
+    "engine": "whisperx",
+    "seconds": 0.357,
+    "clipDuration": 3.68,
+    "positiveUnits": 23,
+    "zeroOrMissing": 1,
+    "error": null
+  },
+  {
+    "song": "随心所欲",
+    "lineIndex": 4,
+    "engine": "whisperx",
+    "seconds": 0.377,
+    "clipDuration": 2.95,
+    "positiveUnits": 19,
+    "zeroOrMissing": 0,
+    "error": null
+  }
+]

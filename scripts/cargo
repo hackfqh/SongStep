@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+. "$(dirname "$0")/env.sh"
+exec cargo "$@" --manifest-path "$RAP_ROOT/ext/rap-audio/Cargo.toml"

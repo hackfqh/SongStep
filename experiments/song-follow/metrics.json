@@ -1,0 +1,102 @@
+[
+  {
+    "title": "15秒人声演示",
+    "seconds": 15.0,
+    "stemDurationDifference": 0.0,
+    "originalMp3": false,
+    "localLrc": false
+  },
+  {
+    "title": "CLASSIC 01",
+    "seconds": 209.0,
+    "stemDurationDifference": 0.0,
+    "originalMp3": false,
+    "localLrc": true,
+    "timedLines": 71,
+    "outOfRangeLines": 0
+  },
+  {
+    "title": "On The Way",
+    "seconds": 279.11943310657597,
+    "stemDurationDifference": 0.0,
+    "originalMp3": true,
+    "localLrc": true,
+    "timedLines": 41,
+    "outOfRangeLines": 0,
+    "recombinedStemChecks": [
+      {
+        "atSeconds": 27.91,
+        "lagMs": 0.0,
+        "correlation": 0.9974
+      },
+      {
+        "atSeconds": 139.56,
+        "lagMs": 0.0,
+        "correlation": 0.9987
+      },
+      {
+        "atSeconds": 237.25,
+        "lagMs": 0.0,
+        "correlation": 0.9986
+      }
+    ]
+  },
+  {
+    "title": "也许不是也许 (Live)",
+    "seconds": 269.09092970521544,
+    "stemDurationDifference": 0.0,
+    "originalMp3": false,
+    "localLrc": true,
+    "timedLines": 158,
+    "outOfRangeLines": 0
+  },
+  {
+    "title": "回首",
+    "seconds": 265.27453514739227,
+    "stemDurationDifference": 0.0,
+    "originalMp3": false,
+    "localLrc": true,
+    "timedLines": 72,
+    "outOfRangeLines": 0
+  },
+  {
+    "title": "姜云升",
+    "seconds": 190.22725623582767,
+    "stemDurationDifference": 0.0,
+    "originalMp3": false,
+    "localLrc": false
+  },
+  {
+    "title": "陌路的孩子",
+    "seconds": 279.0265079365079,
+    "stemDurationDifference": 0.0,
+    "originalMp3": false,
+    "localLrc": false
+  },
+  {
+    "title": "随心所欲",
+    "seconds": 242.73086167800454,
+    "stemDurationDifference": 0.0,
+    "originalMp3": true,
+    "localLrc": true,
+    "timedLines": 69,
+    "outOfRangeLines": 0,
+    "recombinedStemChecks": [
+      {
+        "atSeconds": 24.27,
+        "lagMs": 0.0,
+        "correlation": 0.9992
+      },
+      {
+        "atSeconds": 121.37,
+        "lagMs": 0.0,
+        "correlation": 0.9986
+      },
+      {
+        "atSeconds": 206.32,
+        "lagMs": 0.0,
+        "correlation": 0.9972
+      }
+    ]
+  }
+]

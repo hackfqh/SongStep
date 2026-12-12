@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+. "$(dirname "$0")/env.sh"
+cd "$RAP_ROOT"
+mkdir -p .nsh/screenshots
+python3 - <<'PY'
+from pathlib import Path
+import os,json
+source=Path(os.environ.get('RAP_NAV_AUDIO',str(Path.home()/'Music'/'sample.ncm'))).resolve()
+assert source.is_file()
+Path('.nsh/navigation-sized.tsx').write_text('import "../App";\nimport {Window} from "nsh/desktop";\nsetTimeout(()=>Window.get("main")?.setBounds({size:{width:1100,height:940}}),250);\n')
+Path('.nsh/navigation-inspect.test.tsx').write_text(Path('scripts/navigation-inspect.tsx').read_text().replace('"__NAV_URI__"',json.dumps(source.as_uri())))
+PY
+exec "$RAP_ROOT/.tools/nsh/bin/nsh" test .nsh/navigation-inspect.test.tsx --target macos

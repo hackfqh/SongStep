@@ -1,0 +1,24 @@
+.tools/
+.nsh/
+target/
+.DS_Store
+*.rapbeat
+
+__pycache__/
+*.pyc
+
+# Local agent snapshots and credentials
+.superpowers/
+.env
+.env.*
+!.env.example
+
+# Local experiment audio and logs
+/experiments/**/*.wav
+/experiments/**/*.mp3
+/experiments/**/*.flac
+/experiments/**/*.ncm
+/experiments/**/*.log
+
+# Synthetic project fixtures are required by the tests
+!/tests/fixtures/*.rapbeat

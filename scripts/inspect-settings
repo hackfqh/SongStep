@@ -1,0 +1,36 @@
+#!/bin/sh
+set -eu
+. "$(dirname "$0")/env.sh"
+cd "$RAP_ROOT"
+mkdir -p .nsh/screenshots
+RAP_SETTINGS_DIR=$(mktemp -d "$RAP_ROOT/.nsh/settings-native-config.XXXXXX")
+RAP_DRAFT_DIR=$(mktemp -d "$RAP_ROOT/.nsh/settings-native-drafts.XXXXXX")
+RAP_SETTINGS_OUTPUT=$(mktemp -d "$RAP_ROOT/.nsh/settings-native-output.XXXXXX")
+export RAP_SETTINGS_DIR RAP_DRAFT_DIR RAP_SETTINGS_OUTPUT
+python3 - <<'PY'
+from pathlib import Path
+import json,os
+output=Path(os.environ['RAP_SETTINGS_OUTPUT']).resolve()
+Path('.nsh/settings-native-host.tsx').write_text('import "../App";\nimport {Application,Window} from "nsh/desktop";\nsetTimeout(()=>{Application.setQuitMode("explicit");Window.get("main")?.setBounds({size:{width:1100,height:940}});},150);\n')
+source=Path('tests/fixtures/original-only.rapbeat').resolve()
+p=Path(os.environ['RAP_SETTINGS_DIR'])/'settings.json';p.write_text(json.dumps({'outputDirectory':str(output)}))
+script=Path('scripts/settings-inspect.tsx').read_text().replace('"__SETTINGS_SOURCE__"',json.dumps(source.as_uri())).replace('"__SETTINGS_OUTPUT__"',json.dumps(str(output)))
+Path('.nsh/settings-inspect.test.tsx').write_text(script)
+PY
+"$RAP_ROOT/.tools/nsh/bin/nsh" test .nsh/settings-inspect.test.tsx --target macos
+python3 - <<'PYVERIFY'
+from pathlib import Path
+import os,json
+output=Path(os.environ['RAP_SETTINGS_OUTPUT']).resolve()
+drafts=[json.loads(p.read_text()) for p in Path(os.environ['RAP_DRAFT_DIR']).glob('*.json')]
+separated=[d['project'] for d in drafts if d['project'].get('separation')]
+assert separated,'No separated project was persisted'
+for p in separated:
+ backing=Path(p['source']);vocal=Path(p['song']['vocal']['source'])
+ assert backing.is_relative_to(output) and vocal.is_relative_to(output),(backing,vocal)
+ assert backing.is_file() and vocal.is_file()
+ assert backing.stat().st_size>44 and vocal.stat().st_size>44
+assert not list(output.glob('.rap-stage-*')),'Temporary stage left after processing'
+assert json.loads((Path(os.environ['RAP_SETTINGS_DIR'])/'settings.json').read_text())['outputDirectory'] is None
+print('Verified both WAVs and project references use custom output; reset preserved audio.')
+PYVERIFY

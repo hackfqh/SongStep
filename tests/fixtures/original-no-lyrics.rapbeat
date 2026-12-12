@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "source": "pulse-120.wav",
+  "duration": 12,
+  "bpm": 120,
+  "offset": 0,
+  "engine": "fast",
+  "grid": null,
+  "detection": null,
+  "loopStart": 0,
+  "loopEnd": 12,
+  "loopEnabled": false,
+  "metronome": false,
+  "countIn": false,
+  "countEachLoop": false,
+  "volume": 0.8,
+  "clickVolume": 0.35,
+  "markers": [],
+  "song": {
+    "title": "无歌词歌曲",
+    "artist": "",
+    "original": {
+      "source": "pulse-120.wav",
+      "offset": 0
+    },
+    "vocal": null,
+    "lines": [],
+    "draft": "",
+    "lyricsSource": "测试"
+  },
+  "sourceKind": "original",
+  "separationEngine": "melband"
+}

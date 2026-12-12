@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+. "$(dirname "$0")/env.sh"
+cd "$RAP_ROOT"
+export UV_CACHE_DIR="$RAP_ROOT/.tools/uv-cache"
+export UV_PYTHON_INSTALL_DIR="$RAP_ROOT/.tools/python"
+command -v uv >/dev/null || { echo '请先安装官方 uv：https://docs.astral.sh/uv/getting-started/installation/' >&2; exit 1; }
+uv venv .tools/beat-python --python 3.11 --managed-python --allow-existing
+uv pip install --python .tools/beat-python/bin/python -r analysis/requirements-lock.txt
+mkdir -p .tools/beat-models
+"$RAP_ROOT/.tools/beat-python/bin/python" scripts/prepare-models.py beat

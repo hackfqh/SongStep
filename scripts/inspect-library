@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+. "$(dirname "$0")/env.sh"
+cd "$RAP_ROOT"
+mkdir -p .nsh/screenshots
+RAP_DRAFT_DIR=$(mktemp -d "$RAP_ROOT/.nsh/library-native-drafts.XXXXXX")
+export RAP_DRAFT_DIR
+python3 - <<'PY'
+from pathlib import Path
+import os,json
+source=Path(os.environ.get('RAP_LIBRARY_AUDIO',str(Path.home()/'Music'/'sample.ncm'))).resolve()
+assert source.is_file()
+Path('.nsh/library-test-host.tsx').write_text('import "../App";\nimport {Application,Window} from "nsh/desktop";\nsetTimeout(()=>Application.setQuitMode("explicit"),100);\n')
+Path('.nsh/library-small-host.tsx').write_text('import "../App";\nimport {Application,Window} from "nsh/desktop";\nsetTimeout(()=>{Application.setQuitMode("explicit");Window.get("main")?.setBounds({size:{width:1100,height:940}});},150);\n')
+script=Path('scripts/library-inspect.tsx').read_text().replace('"__LIBRARY_AUDIO__"',json.dumps(source.as_uri())).replace('"__LIBRARY_PROJECT__"',json.dumps(Path('tests/fixtures/mix-practice.rapbeat').resolve().as_uri()))
+Path('.nsh/library-inspect.test.tsx').write_text(script)
+PY
+exec "$RAP_ROOT/.tools/nsh/bin/nsh" test .nsh/library-inspect.test.tsx --target macos

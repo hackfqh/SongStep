@@ -1,0 +1,139 @@
+{
+  "inputs": {
+    "start_seconds": 20,
+    "duration_seconds": 30,
+    "hardware": "arm64",
+    "sources": {
+      "original": {
+        "source": "/path/to/audio/鱼头_killa4nia,KIGGA - On The Way.mp3",
+        "sha256": "8aab7c8ec7213bb19816ad48840762d9b5b12a50dd02a857f558910d589192ca",
+        "clip": "original.wav",
+        "frames": 1323000,
+        "sample_rate": 44100
+      },
+      "existing-backing": {
+        "source": "/path/to/audio/On The Way - 鱼头_killa4nia _ KIGGA/On The Way_带和声伴奏.wav",
+        "sha256": "c8c58791fb50e8e7d9150fe04c86edc62f781642bd2dd06517d25799804d530e",
+        "clip": "existing-backing.wav",
+        "frames": 1323000,
+        "sample_rate": 44100
+      },
+      "existing-vocal": {
+        "source": "/path/to/audio/On The Way - 鱼头_killa4nia _ KIGGA/On The Way_去和声人声.wav",
+        "sha256": "2b1c59f68c4b8c60c102bed3ee753ecb5bf44764e6bd2bc143da0b06495d4b76",
+        "clip": "existing-vocal.wav",
+        "frames": 1323000,
+        "sample_rate": 44100
+      }
+    },
+    "comparison_note": "Existing extracted stems are listening references, not ground truth."
+  },
+  "results": {
+    "melband": {
+      "model": "melband",
+      "checkpoint": "vocals_mel_band_roformer.ckpt",
+      "checkpoint_sha256": "87201f4d31afb5bc79993230fc49446918425574db48c01c405e44f365c7559e",
+      "device": "mps",
+      "precision": "native_fp16",
+      "settings": {
+        "segment_size": 801,
+        "chunk_seconds": 8,
+        "batch_size": 1,
+        "overlap": 2,
+        "shared_input_gain": 0.5,
+        "shared_output_gain": 2.0,
+        "normalization_threshold": 1.0,
+        "amplification_threshold": 0.0
+      },
+      "versions": {
+        "audio-separator": "0.49.1",
+        "torch": "2.13.0",
+        "numpy": "2.4.6",
+        "soundfile": "0.14.0"
+      },
+      "sample_rate": 44100,
+      "duration_seconds": 30.0,
+      "load_seconds_excluding_download": 3.9770214579766616,
+      "first_inference_seconds": 42.92421129101422,
+      "inference_realtime_factor": 1.4308070430338071,
+      "total_process_seconds": 50.68783487501787,
+      "peak_process_rss_bytes": 1152499712,
+      "peak_mps_allocated_bytes": 891222016,
+      "peak_mps_driver_bytes": 2739666944,
+      "stems": {
+        "backing": {
+          "reported_stem": "other",
+          "frames": 1323000,
+          "channels": 2,
+          "peak": 1.1908440589904785,
+          "rms": 0.20969195650411274
+        },
+        "vocal": {
+          "reported_stem": "vocals",
+          "frames": 1323000,
+          "channels": 2,
+          "peak": 1.137471318244934,
+          "rms": 0.10291054850007603
+        }
+      },
+      "reconstruction_rms": 3.927961787554608e-09,
+      "note": "RSS and MPS memory overlap on unified memory: do not add them. Reconstruction error is not a quality score. First inference includes cold-start kernels; downloads were performed separately."
+    },
+    "bsroformer": {
+      "model": "bsroformer",
+      "checkpoint": "model_bs_roformer_ep_317_sdr_12.9755.ckpt",
+      "checkpoint_sha256": "5b84f37e8d444c8cb30c79d77f613a41c05868ff9c9ac6c7049c00aefae115aa",
+      "device": "mps",
+      "precision": "native_fp16",
+      "settings": {
+        "segment_size": 801,
+        "chunk_seconds": 8,
+        "batch_size": 1,
+        "overlap": 2,
+        "shared_input_gain": 0.5,
+        "shared_output_gain": 2.0,
+        "normalization_threshold": 1.0,
+        "amplification_threshold": 0.0
+      },
+      "versions": {
+        "audio-separator": "0.49.1",
+        "torch": "2.13.0",
+        "numpy": "2.4.6",
+        "soundfile": "0.14.0"
+      },
+      "sample_rate": 44100,
+      "duration_seconds": 30.0,
+      "load_seconds_excluding_download": 1.9825152909907047,
+      "first_inference_seconds": 85.28197024998371,
+      "inference_realtime_factor": 2.8427323416661237,
+      "total_process_seconds": 90.61218804100645,
+      "peak_process_rss_bytes": 1420165120,
+      "peak_mps_allocated_bytes": 537799680,
+      "peak_mps_driver_bytes": 2580283392,
+      "stems": {
+        "backing": {
+          "reported_stem": "Instrumental",
+          "frames": 1323000,
+          "channels": 2,
+          "peak": 1.2218952178955078,
+          "rms": 0.20994089821494535
+        },
+        "vocal": {
+          "reported_stem": "Vocals",
+          "frames": 1323000,
+          "channels": 2,
+          "peak": 1.1356017589569092,
+          "rms": 0.10383626572039309
+        }
+      },
+      "reconstruction_rms": 3.964945120655538e-09,
+      "note": "RSS and MPS memory overlap on unified memory: do not add them. Reconstruction error is not a quality score. First inference includes cold-start kernels; downloads were performed separately."
+    }
+  },
+  "projects": [
+    "试听-Mel-Band RoFormer.rapbeat",
+    "试听-BS-RoFormer.rapbeat",
+    "试听-已有提取结果.rapbeat"
+  ],
+  "source_hashes_unchanged": true
+}

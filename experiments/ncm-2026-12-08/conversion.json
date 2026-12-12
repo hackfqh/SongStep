@@ -1,0 +1,14 @@
+{
+  "source": "/path/to/audio/拉音 - 回首.ncm",
+  "sourceSha256": "8d628c59e8379f7a83ac337230fbf3adf337aa899565cdc64e1b52e8b813da09",
+  "converted": "/path/to/SongStep/experiments/ncm-2026-12-08/回首.mp3",
+  "convertedSha256": "125327978d373edb87ac5b0d6ddecdc1131b09894251cd63c5a2b46f5bd5366c",
+  "format": "mp3",
+  "bytes": 10614293,
+  "conversionSeconds": 0.5101004170137458,
+  "frames": 11698607,
+  "sampleRate": 44100,
+  "channels": 2,
+  "duration": 265.27453514739227,
+  "lyricLast": 250.72
+}

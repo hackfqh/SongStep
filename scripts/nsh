@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+. "$(dirname "$0")/env.sh"
+cd "$RAP_ROOT"
+exec "$RAP_ROOT/.tools/nsh/bin/nsh" "$@"

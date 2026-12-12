@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+. "$(dirname "$0")/env.sh"
+cd "$RAP_ROOT"
+export UV_CACHE_DIR="$RAP_ROOT/.tools/uv-cache"
+uv venv .tools/align-python --python .tools/beat-python/bin/python --allow-existing
+# Only the two alignment entry points are used. Do not install transcription,
+# diarization/CUDA or ffmpeg-dependent optional features of WhisperX.
+uv pip install --python .tools/align-python/bin/python --no-deps -r analysis/alignment-lock.txt
+"$RAP_ROOT/.tools/beat-python/bin/python" scripts/prepare-models.py align

@@ -1,0 +1,48 @@
+{
+  "model": "bsroformer",
+  "checkpoint": "model_bs_roformer_ep_317_sdr_12.9755.ckpt",
+  "checkpoint_sha256": "5b84f37e8d444c8cb30c79d77f613a41c05868ff9c9ac6c7049c00aefae115aa",
+  "device": "mps",
+  "precision": "native_fp16",
+  "settings": {
+    "segment_size": 801,
+    "chunk_seconds": 8,
+    "batch_size": 1,
+    "overlap": 2,
+    "normalization_threshold": 1.0,
+    "amplification_threshold": 0.0
+  },
+  "versions": {
+    "audio-separator": "0.49.1",
+    "torch": "2.13.0",
+    "numpy": "2.4.6",
+    "soundfile": "0.14.0"
+  },
+  "sample_rate": 44100,
+  "duration_seconds": 30.0,
+  "load_seconds_excluding_download": 3.9690484589955304,
+  "first_inference_seconds": 99.21187741600443,
+  "inference_realtime_factor": 3.307062580533481,
+  "total_process_seconds": 106.45153808299801,
+  "peak_process_rss_bytes": 1087406080,
+  "peak_mps_allocated_bytes": 890937344,
+  "peak_mps_driver_bytes": 2580283392,
+  "stems": {
+    "backing": {
+      "reported_stem": "Instrumental",
+      "frames": 1323000,
+      "channels": 2,
+      "peak": 1.0,
+      "rms": 0.17181939222475867
+    },
+    "vocal": {
+      "reported_stem": "Vocals",
+      "frames": 1323000,
+      "channels": 2,
+      "peak": 1.0,
+      "rms": 0.09144292875700545
+    }
+  },
+  "reconstruction_rms": 0.040274275077931236,
+  "note": "RSS and MPS memory overlap on unified memory: do not add them. Reconstruction error is not a quality score. First inference includes cold-start kernels; downloads were performed separately."
+}

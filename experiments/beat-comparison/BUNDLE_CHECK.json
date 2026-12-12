@@ -1,0 +1,26 @@
+[
+  {
+    "engine": "small",
+    "bpm": 91.0816,
+    "beats": 402,
+    "downbeats": 103,
+    "cached": false,
+    "processSeconds": 11.674
+  },
+  {
+    "engine": "full",
+    "bpm": 91.0816,
+    "beats": 401,
+    "downbeats": 101,
+    "cached": false,
+    "processSeconds": 8.122
+  },
+  {
+    "engine": "small",
+    "bpm": 91.0816,
+    "beats": 402,
+    "downbeats": 103,
+    "cached": true,
+    "processSeconds": 0.177
+  }
+]

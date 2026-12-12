@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+. "$(dirname "$0")/env.sh"
+cd "$RAP_ROOT"
+mkdir -p .nsh/screenshots
+python3 - <<'PY'
+from pathlib import Path
+import json,os
+root=Path(os.environ.get('RAP_WORD_CORPUS',str(Path.home()/'Music')))
+sources=[next(p for p in root.glob('*.mp3') if name in p.stem) for name in ['On','随心所欲']]
+text=Path('scripts/word-inspect.tsx').read_text().replace('__WORD_SOURCES__',json.dumps([p.resolve().as_uri() for p in sources]))
+Path('.nsh/word-inspect.test.tsx').write_text(text)
+PY
+exec "$RAP_ROOT/.tools/nsh/bin/nsh" test .nsh/word-inspect.test.tsx --target macos

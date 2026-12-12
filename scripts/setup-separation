@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+. "$(dirname "$0")/env.sh"
+cd "$RAP_ROOT"
+export UV_CACHE_DIR="$RAP_ROOT/.tools/uv-cache"
+uv venv .tools/separate-python --python .tools/beat-python/bin/python --allow-existing
+uv pip install --python .tools/separate-python/bin/python -r analysis/separation-lock.txt
+echo '分离环境已就绪，模型将在软件中首次使用时下载并校验。'

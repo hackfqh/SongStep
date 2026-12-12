@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+. "$(dirname "$0")/env.sh"
+cd "$RAP_ROOT"
+mkdir -p .nsh/screenshots
+python3 - <<'PY'
+from pathlib import Path
+import json,os
+root=Path(os.environ.get('RAP_MIX_CORPUS',str(Path.home()/'Music')))
+backing=next(p for p in root.rglob('*_带和声伴奏.wav') if p.stem.startswith('On The Way'))
+vocal=backing.with_name('On The Way_去和声人声.wav')
+# Generated practice project stays outside the user's original material.
+p=json.loads(Path('tests/fixtures/mix-practice.rapbeat').read_text())
+p.update(source=str(backing),duration=279.11943310657597,loopEnd=279.11943310657597,bpm=91.0)
+p['song']['vocal']={'source':str(vocal),'offset':0}
+p['song']['lines']=[{'start':21.11,'end':26.22,'text':'第一句跟练','confirmed':False}]
+project=Path('.nsh/mix-inspect.rapbeat').resolve();project.write_text(json.dumps(p,ensure_ascii=False))
+Path('.nsh/mix-inspect.test.tsx').write_text(Path('scripts/mix-inspect.tsx').read_text().replace('__MIX_PROJECT_URL__',project.as_uri()))
+PY
+exec "$RAP_ROOT/.tools/nsh/bin/nsh" test .nsh/mix-inspect.test.tsx --target macos

@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+. "$(dirname "$0")/env.sh"
+cd "$RAP_ROOT"
+mkdir -p .nsh/screenshots
+python3 - <<'PY'
+from pathlib import Path
+import json
+root=Path.cwd()
+p=json.loads((root/'tests/fixtures/original-only.rapbeat').read_text())
+p['source']=str(root/'tests/fixtures/pulse-120.wav')
+p['song']['original']['source']=p['source']
+path=root/'.nsh/separation-integration.rapbeat'
+path.write_text(json.dumps(p,ensure_ascii=False))
+(root/'.nsh/separation-integration.test.tsx').write_text((root/'scripts/separation-inspect.tsx').read_text().replace('__SEPARATION_PROJECT__',str(path)))
+PY
+exec "$RAP_ROOT/.tools/nsh/bin/nsh" test .nsh/separation-integration.test.tsx --target macos
