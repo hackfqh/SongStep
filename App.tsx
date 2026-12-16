@@ -1,7 +1,7 @@
 import {filePathFromUri,shortcutHint} from "./src/platform";
 import { computed, keymap, mount, cleanup, Scroll, signal, Text, View } from "nsh";
 import { Window,Application } from "nsh/desktop";
-import { Input,Dialog } from "nsh/base";
+import { Input,Dialog,Slider } from "nsh/base";
 import { RapAudio } from "rap-audio";
 import { adjacentBeat, anchorDownbeat, calibrate, engines, engineLabel, beatNumber, barAt, beatAt, clamp, clock, colors as c, filename, snap, type Engine, type Playback, type Project, type Session } from "./src/model";
 import { Timeline } from "./src/timeline";
@@ -535,16 +535,22 @@ function App() {
       </View>}
       <View style={{ backgroundColor: c.panel, borderRadius: 12, paddingHorizontal: 14,paddingVertical:10,gap:6 }}>
        <ProgressBar project={project} position={()=>playback().position} disabled={()=>!!busy()} onSeek={globalSeek}/>
-       <View style={{...row,gap:12}}>
+       <View style={{...row,gap:12,flexWrap:"wrap"}}>
         <Action label={playback().playing ? "暂停" : "播放"} primary disabled={!!busy()} onPress={() => { void togglePlayback(); }} />
         <Action label="回到开头" small disabled={!!busy()} onPress={() => globalSeek(0)} />
         <JumpToTime duration={()=>project().duration} disabled={()=>!!busy()} onSeek={globalSeek} onError={showError}/>
         <Text style={{...caption,flex:1}}>{playback().countRemaining > 0 ? `预备拍 · ${Math.ceil(playback().countRemaining * project().bpm / 60)} 拍后进入` : "空格播放 / 暂停"}</Text>
         <Action label="循环" small active={project().loopEnabled} onPress={() => updateSettings(p => ({ loopEnabled: !p.loopEnabled }))} />
         <Action label="节拍器" small active={project().metronome} onPress={() => updateSettings(p => ({ metronome: !p.metronome }))} />
-        <Text style={caption}>总音量 {Math.round(project().volume * 100)}%</Text>
-        <Action label="音量 −" small onPress={() => updateSettings(p => ({ volume: Math.max(0, p.volume - 0.1) }))} />
-        <Action label="音量 ＋" small onPress={() => updateSettings(p => ({ volume: Math.min(1, p.volume + 0.1) }))} />
+        <View style={row}>
+         <Text style={{...caption,width:82}}>总音量 {Math.round(project().volume * 100)}%</Text>
+         <Slider testID="master-volume" accessibilityLabel="总音量" min={0} max={100} step={1} value={Math.round(project().volume * 100)} disabled={!!busy()}
+          style={{width:110}} trackStyle={{height:30,justifyContent:"center"}}
+          indicatorStyle={{height:4,borderRadius:2,backgroundColor:c.line}} rangeStyle={{backgroundColor:c.green,borderRadius:2}} thumbStyle={{width:14,height:14,borderRadius:7,backgroundColor:c.green}}
+          onChange={({value})=>updateSettings({volume:clamp(Number(value)/100,0,1)})}/>
+         <Action label="音量 −" small onPress={() => updateSettings(p => ({ volume: Math.max(0, p.volume - 0.1) }))} />
+         <Action label="音量 ＋" small onPress={() => updateSettings(p => ({ volume: Math.min(1, p.volume + 0.1) }))} />
+        </View>
        </View>
       </View>
     </View>}
